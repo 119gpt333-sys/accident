@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPO_NAME="accident-report-html"
+REPO_NAME="accident"
 DESCRIPTION="Accident situation report HWPX generator"
 PRIVATE="true"
 
