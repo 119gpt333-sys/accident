@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>사고상황보고서 작성 도구</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#f7f8fb; --panel:#ffffff; --ink:#111827; --muted:#6b7280; --line:#e7ebf2;
+      --primary:#245BFF; --primary2:#111827; --danger:#ef4444; --warn:#f59e0b; --ok:#16a34a;
+      --soft:#f2f5fb; --soft2:#eef7ff; --orange:#ff6a3d; --shadow:0 24px 70px rgba(17,24,39,.10);
+      --radius:28px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",Arial,sans-serif;line-height:1.5;letter-spacing:-.02em}
+    body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 15% 8%,rgba(36,91,255,.11),transparent 34%),radial-gradient(circle at 88% 12%,rgba(255,106,61,.13),transparent 30%),linear-gradient(180deg,#fff 0%,#f7f8fb 42%,#f3f5f9 100%)}
+    header{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.82);backdrop-filter:blur(20px);border-bottom:1px solid rgba(231,235,242,.9)}
+    .topbar{max-width:1720px;margin:0 auto;padding:16px 28px;display:flex;gap:18px;align-items:center;justify-content:space-between}
+    .brand{display:flex;gap:13px;align-items:center}.logo{width:44px;height:44px;border-radius:16px;background:#111827;display:grid;place-items:center;color:white;font-weight:900;box-shadow:0 14px 32px rgba(17,24,39,.18)}
+    h1{font-size:20px;margin:0;font-weight:900;letter-spacing:-.04em}.sub{font-size:12px;color:var(--muted);margin-top:2px}.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+    button,.btn{border:0;border-radius:999px;padding:11px 15px;font-weight:800;cursor:pointer;background:#f1f4f9;color:#1f2937;transition:.18s;white-space:nowrap;box-shadow:none}.btn-primary{background:#111827;color:white}.btn-green{background:var(--primary);color:white}.btn-danger{background:#fff0ef;color:#b42318}.btn-ghost{background:white;border:1px solid var(--line)}button:hover,.btn:hover{transform:translateY(-1px);box-shadow:0 12px 28px rgba(17,24,39,.10)}
+    .site-hero{max-width:1720px;margin:0 auto;padding:48px 28px 26px;display:grid;grid-template-columns:minmax(500px,1fr) minmax(480px,760px);gap:42px;align-items:center}
+    .hero-copy{padding:18px 0}.eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 13px;font-size:13px;font-weight:900;color:#374151;box-shadow:0 10px 28px rgba(17,24,39,.06)}
+    .hero-copy h2{font-size:62px;line-height:1.02;letter-spacing:-.07em;margin:22px 0 18px;font-weight:900}.hero-copy h2 span{color:var(--primary)}
+    .hero-copy p{font-size:19px;color:#4b5563;max-width:680px;margin:0 0 24px}.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin:26px 0}.hero-actions a{text-decoration:none}.hero-primary{display:inline-flex;align-items:center;border-radius:999px;background:#111827;color:white;padding:15px 22px;font-weight:900}.hero-secondary{display:inline-flex;align-items:center;border-radius:999px;background:white;color:#111827;padding:15px 22px;font-weight:900;border:1px solid var(--line)}
+    .hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:26px;max-width:680px}.stat{background:rgba(255,255,255,.75);border:1px solid var(--line);border-radius:20px;padding:16px}.stat b{font-size:22px;display:block}.stat small{color:var(--muted);font-weight:700}
+    .hero-visual{position:relative}.hero-visual img{width:100%;display:block;border-radius:34px;box-shadow:0 28px 80px rgba(17,24,39,.16);border:1px solid rgba(231,235,242,.9);background:white}.floating-note{position:absolute;left:-18px;bottom:34px;background:#111827;color:#fff;border-radius:24px;padding:18px 20px;box-shadow:0 24px 50px rgba(17,24,39,.20);font-weight:800}.floating-note small{display:block;color:#cbd5e1;font-weight:600;margin-top:4px}
+    .wrap{max-width:1720px;margin:0 auto;padding:22px 28px 34px;display:grid;grid-template-columns:260px minmax(640px,1fr) 520px;gap:18px;align-items:start}
+    aside,.form-panel,.preview-panel{background:rgba(255,255,255,.88);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 18px 55px rgba(17,24,39,.08)}
+    aside{position:sticky;top:88px;padding:16px}.status-card{padding:16px;border-radius:22px;background:linear-gradient(135deg,#fff,#f3f6ff);border:1px solid #e3e9f5;margin-bottom:14px}.progress{height:9px;background:#e8edf5;border-radius:999px;overflow:hidden;margin:9px 0}.bar{height:100%;width:0;background:linear-gradient(90deg,#245BFF,#ff6a3d);transition:.2s}.small{font-size:12px;color:var(--muted)}
+    .tabs{display:flex;flex-direction:column;gap:7px}.tab{width:100%;text-align:left;border-radius:16px;background:transparent;color:#4b5563;border:1px solid transparent;padding:12px 13px;font-weight:900}.tab.active{background:#111827;border-color:#111827;color:#fff}.tab .badge{float:right;font-size:11px;color:inherit;opacity:.8}
+    .form-panel{padding:22px;min-height:760px}.section{display:none}.section.active{display:block}.section-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:18px}.section h2{margin:0;font-size:30px;letter-spacing:-.05em}.hint{background:#fff8f2;border:1px solid #ffdccd;color:#9a3412;border-radius:18px;padding:12px 14px;font-size:13px;margin-bottom:14px}
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:13px}.field{grid-column:span 6}.field.full{grid-column:1/-1}.field.third{grid-column:span 4}.field.quarter{grid-column:span 3}.field.two{grid-column:span 2}label{display:block;font-size:13px;font-weight:900;margin:0 0 7px;color:#334155}.req::after{content:" *";color:var(--danger)}
+    input,select,textarea{width:100%;border:1px solid #d8dee9;border-radius:16px;padding:13px 14px;background:#fff;color:var(--ink);font:inherit;outline:none}textarea{min-height:98px;resize:vertical}input:focus,select:focus,textarea:focus{border-color:#245BFF;box-shadow:0 0 0 5px rgba(36,91,255,.12)}
+    .rowbox{border:1px solid var(--line);border-radius:22px;background:#fff;padding:14px;margin-bottom:12px;box-shadow:0 8px 24px rgba(17,24,39,.04)}.rowbox-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px}.chip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:900;background:#edf3ff;color:#245BFF}.chips{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 12px}.quick{font-size:12px;padding:8px 10px;border-radius:999px;background:#fff;border:1px solid #dbe2ee;color:#334155}
+    .preview-panel{position:sticky;top:88px;overflow:hidden}.preview-head{padding:17px 19px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;background:#fff}.preview-body{padding:18px;background:#f5f7fb;max-height:calc(100vh - 172px);overflow:auto}.paper{background:white;color:#111827;max-width:820px;margin:0 auto;padding:34px 38px;box-shadow:0 8px 30px rgba(15,23,42,.12);border:1px solid #e5e7eb;font-family:"Batang","Gungsuh","Noto Serif KR",serif}.paper h3{text-align:center;font-size:21px;margin:12px 0 18px}.paper .meta{font-size:13px;border-top:2px solid #111;border-bottom:1px solid #111;padding:8px 0;margin-bottom:14px}.paper .title{font-weight:900;font-size:17px;text-align:center;margin:16px 0}.paper h4{font-size:16px;margin:18px 0 7px}.paper p{margin:4px 0;font-size:13.5px}.paper table{width:100%;border-collapse:collapse;margin:8px 0;font-size:12.5px}.paper th,.paper td{border:1px solid #333;padding:6px;vertical-align:top}.paper th{background:#f3f4f6}.attach-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:8px}.attach-card{border:1px solid #d1d5db;border-radius:8px;padding:8px;break-inside:avoid}.attach-card img{width:100%;max-height:180px;object-fit:cover;border-radius:6px;border:1px solid #e5e7eb}.attach-card b{display:block;font-size:12px;margin-top:5px}.attach-card small{color:#4b5563}
+    .missing{color:#b91c1c;font-weight:900}.ok{color:var(--ok);font-weight:900}.warn{color:var(--warn);font-weight:900}.file-note{font-size:12px;color:#64748b;margin:7px 0}.photo-thumb{max-width:110px;max-height:78px;border-radius:12px;border:1px solid #ddd;margin-top:8px;object-fit:cover}.divider{height:1px;background:var(--line);margin:16px 0}.print-only{display:none}
+    @media(max-width:1320px){.site-hero{grid-template-columns:1fr}.hero-copy h2{font-size:50px}.wrap{grid-template-columns:230px 1fr}.preview-panel{grid-column:1/-1;position:static}.preview-body{max-height:none}.paper{max-width:100%}}
+    @media(max-width:860px){.site-hero{padding:28px 16px 12px}.hero-copy h2{font-size:38px}.hero-stats{grid-template-columns:1fr}.floating-note{position:static;margin-top:10px}.wrap{grid-template-columns:1fr;padding:12px}aside{position:static}.field,.field.third,.field.quarter,.field.two{grid-column:1/-1}.topbar{align-items:flex-start;flex-direction:column}.actions{justify-content:flex-start}.form-panel{padding:14px}}
+    @media print{body{background:white}.site-hero,header,aside,.form-panel,.preview-head{display:none!important}.wrap{display:block;padding:0}.preview-panel{box-shadow:none;border:0}.preview-body{padding:0;background:white;max-height:none;overflow:visible}.paper{box-shadow:none;border:0;max-width:none;padding:12mm}.print-only{display:block}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <div class="brand"><div class="logo">119</div><div><h1>사고상황보고서 작성 도구</h1><div class="sub">화재 · 구조 · 구급 · 기타 / 원본 틀 유지 HWPX 생성 · 사진 OCR 입력 · 버전 __APP_VERSION__</div></div></div>
+    <div class="actions">
+      <button class="btn-ghost" id="sampleBtn">무작위 예시 생성</button>
+      <button class="btn-ghost" id="saveBtn">저장</button>
+      <button class="btn-ghost" id="exportBtn">JSON 내보내기</button>
+      <label class="btn btn-ghost" for="importFile">JSON 불러오기</label><input id="importFile" type="file" accept="application/json" hidden>
+      <button class="btn-green" id="hwpxBtn">HWPX 생성</button>
+      <button class="btn-primary" id="printBtn">인쇄/PDF</button>
+      <button class="btn-danger" id="resetBtn">초기화</button>
+    </div>
+  </div>
+</header>
+<section class="site-hero" aria-label="사고상황보고서 작성 도구 소개">
+  <div class="hero-copy">
+    <div class="eyebrow">🚒 현장자료 → 보고서 → HWPX 자동 생성</div>
+    <h2>사고상황보고서를<br><span>빠르고 정확하게</span> 작성하세요.</h2>
+    <p>화재·구조·구급·기타 사고 정보를 탭별로 입력하고, 사진 OCR로 시간대별 조치사항을 불러온 뒤 원본 양식 그대로 HWPX 보고서를 생성합니다.</p>
+    <div class="hero-actions">
+      <a class="hero-primary" href="#tabs" onclick="showSection('basic')">보고서 작성 시작</a>
+      <a class="hero-secondary" href="#tabs" onclick="showSection('timeline')">사진 OCR 불러오기</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><b>4종</b><small>화재·구조·구급·기타</small></div>
+      <div class="stat"><b>OCR</b><small>시간대별 조치사항 인식</small></div>
+      <div class="stat"><b>HWPX</b><small>원본 틀 유지 생성</small></div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <img src="/assets/report-hero.png" alt="사고상황보고서 작성 화면과 HWPX 문서 생성 이미지">
+    <div class="floating-note">보고서 작성 사이트<small>현장사진·조치사항·관련자료 통합 관리</small></div>
+  </div>
+</section>
+<div class="wrap">
+  <aside>
+    <div class="status-card">
+      <b>작성 완료율</b><div class="progress"><div class="bar" id="progressBar"></div></div>
+      <div class="small"><span id="progressText">0%</span> · 필수항목 <span id="requiredText">0/0</span></div>
+      <div class="divider"></div>
+      <div class="small">현재 저장상태: <span id="saveState" class="ok">자동저장 대기</span></div>
+    </div>
+    <div class="tabs" id="tabs"></div>
+  </aside>
+  <main class="form-panel">
+    <section class="section active" data-section="basic">
+      <div class="section-head"><div><h2>기본정보</h2><div class="small">보고서 머리말과 제목 정보를 입력합니다.</div></div><span class="chip">필수 8개</span></div>
+      <div class="grid">
+        <div class="field third"><label class="req">사고유형</label><select id="accidentType" data-required><option>화재</option><option>구조</option><option>구급</option><option>기타</option></select></div>
+        <div class="field third"><label class="req">보고단계</label><select id="reportStage" data-required><option>최종</option><option>최초</option><option>중간</option></select></div>
+        <div class="field third"><label>보고번호</label><input id="reportNo" placeholder="예: 81"></div>
+        <div class="field third"><label class="req">관할소방서</label><input id="fireStation" data-required placeholder="예: 중앙소방서"></div>
+        <div class="field third"><label>상황실 연락처</label><input id="contact" placeholder="예: 6981-5100, 3662-0590(FAX)"></div>
+        <div class="field third"><label>행정전화</label><input id="adminPhone" placeholder="예: 81-200, 300"></div>
+        <div class="field third"><label>수신</label><input id="receiver" placeholder="서울종합방재센터 상황실"></div>
+        <div class="field third"><label>참조</label><input id="reference" placeholder="상황실장"></div>
+        <div class="field third"><label>발신</label><input id="sender" placeholder="중앙소방서"></div>
+        <div class="field third"><label class="req">보고일시</label><input id="reportDateTime" data-required placeholder="2026. 5. 24.(일) 05:50"></div>
+        <div class="field third"><label class="req">작성자</label><input id="writer" data-required placeholder="소방장 홍길동(담당업무)"></div>
+        <div class="field third"><label class="req">보고책임자</label><input id="manager" data-required placeholder="소방령 ○○○(현장대응단장)"></div>
+        <div class="field third"><label>발신지</label><input id="origin" placeholder="강서 종합상황실"></div>
+        <div class="field third"><label>접수시간</label><input id="receivedAt" placeholder="2026. 5. 24. 00:52:39"></div>
+        <div class="field full"><label class="req">제목</label><input id="title" data-required placeholder="예: 중앙구 가람동 해솔타워 7층 화재(최종)"></div>
+      </div>
+    </section>
+
+    <section class="section" data-section="overview">
+      <div class="section-head"><div><h2>발생개요</h2><div class="small">일시, 장소, 대상, 원인, 개요를 입력합니다.</div></div><span class="chip">핵심 본문</span></div>
+      <div class="hint">화재 외 구조·구급·기타 사고도 사용할 수 있도록 ‘원인/개요/대상’ 항목은 자유 입력형으로 구성했습니다.</div>
+      <div class="grid">
+        <div class="field third"><label class="req">발생일시</label><input id="occurredAt" data-required placeholder="2026. 5. 24.(일) 00:52 ~ 03:55"></div>
+        <div class="field two"><label>지령</label><input id="cmdTime" placeholder="00:53"></div>
+        <div class="field two"><label>출동</label><input id="dispatchTime" placeholder="00:54"></div>
+        <div class="field two"><label>도착</label><input id="arrivalTime" placeholder="00:55"></div>
+        <div class="field two"><label>초진/처치</label><input id="firstControlTime" placeholder="01:19"></div>
+        <div class="field two"><label>완진/종료</label><input id="endTime" placeholder="02:38"></div>
+        <div class="field two"><label>귀소</label><input id="returnTime" placeholder="03:55"></div>
+        <div class="field third"><label>관할대 거리</label><input id="localDistance" placeholder="관할대 1.2km"></div>
+        <div class="field third"><label>소방서 거리</label><input id="stationDistance" placeholder="중앙소방서 2.4km"></div>
+        <div class="field full"><label class="req">장소</label><input id="location" data-required placeholder="중앙구 안전로 119(가람동)"></div>
+        <div class="field full"><label class="req">대상</label><input id="target" data-required placeholder="해솔타워 7층 사무실"></div>
+        <div class="field third"><label>사용승인일</label><input id="approvalDate" placeholder="2003. 12. 01."></div>
+        <div class="field third"><label>구조</label><input id="structure" placeholder="양식 철·콘조 슬라브가 10/1층"></div>
+        <div class="field third"><label>면적</label><input id="area" placeholder="연면적 6,303㎡ 중 503호 84.87㎡"></div>
+        <div class="field full"><label class="req">원인</label><input id="cause" data-required placeholder="조사중 / 교통사고 / 심정지 / 산악사고 등"></div>
+        <div class="field full"><label class="req">개요</label><textarea id="summary" data-required placeholder="신고 경위, 현장 확인사항, 주요 피해, 조치 결과를 한 문단으로 작성"></textarea></div>
+        <div class="field full"><label>소방시설 및 소방용수</label><input id="fireFacilities" placeholder="자동화재탐지설비, 옥내소화전 / 발산-3248"></div>
+      </div>
+    </section>
+
+    <section class="section" data-section="damage">
+      <div class="section-head"><div><h2>피해상황</h2><div class="small">인명·재산·이재민·기타 피해를 정리합니다.</div></div><span class="chip">피해 요약</span></div>
+      <div class="grid">
+        <div class="field third"><label class="req">인명피해</label><input id="casualties" data-required placeholder="없음 / 사망 0, 부상 0"></div>
+        <div class="field third"><label>구조인원</label><input id="rescued" placeholder="4명"></div>
+        <div class="field third"><label>자력대피</label><input id="evacuated" placeholder="20명"></div>
+        <div class="field third"><label>현장처치</label><input id="treated" placeholder="6명"></div>
+        <div class="field third"><label>병원이송</label><input id="transported" placeholder="단순연기흡입 1명 병원이송"></div>
+        <div class="field third"><label>이재민</label><input id="displaced" placeholder="2세대 5명"></div>
+        <div class="field third"><label>재산피해 총액</label><input id="propertyTotal" placeholder="103,305천원"></div>
+        <div class="field third"><label>부동산 피해</label><input id="realEstateDamage" placeholder="60,677천원 / 503호 전소"></div>
+        <div class="field third"><label>동산 피해</label><input id="movableDamage" placeholder="42,628천원 / 가재도구 소실"></div>
+        <div class="field full"><label>기타 피해사항</label><textarea id="otherDamage" placeholder="계단 그을음, 상층부 부분소 등"></textarea></div>
+      </div>
+    </section>
+
+    <section class="section" data-section="mobilization">
+      <div class="section-head"><div><h2>동원상황</h2><div class="small">출동 인원과 장비를 입력합니다.</div></div><span class="chip">인원·장비</span></div>
+      <div class="grid">
+        <div class="field third"><label>총 인원</label><input id="totalPeople" placeholder="136명"></div>
+        <div class="field third"><label>소방</label><input id="firePeople" placeholder="119"></div>
+        <div class="field third"><label>경찰</label><input id="policePeople" placeholder="14"></div>
+        <div class="field third"><label>구청</label><input id="districtPeople" placeholder="1"></div>
+        <div class="field third"><label>도시가스</label><input id="gasPeople" placeholder="1"></div>
+        <div class="field third"><label>보건소</label><input id="healthPeople" placeholder="1"></div>
+        <div class="field third"><label>총 장비</label><input id="totalEquipment" placeholder="35대"></div>
+        <div class="field third"><label>지휘</label><input id="commandCar" placeholder="1"></div>
+        <div class="field third"><label>펌프</label><input id="pumpCar" placeholder="7"></div>
+        <div class="field third"><label>탱크</label><input id="tankCar" placeholder="7"></div>
+        <div class="field third"><label>구조</label><input id="rescueCar" placeholder="6"></div>
+        <div class="field third"><label>구급</label><input id="ambulance" placeholder="9"></div>
+        <div class="field full"><label>기타 장비/비고</label><input id="otherEquipment" placeholder="기타 5"></div>
+      </div>
+    </section>
+
+    <section class="section" data-section="agencies">
+      <div class="section-head"><div><h2>유관기관 현장활동</h2><div class="small">기관별 현장 활동을 행 단위로 추가합니다.</div></div><button class="btn-green" id="addAgencyBtn">기관 추가</button></div>
+      <div id="agenciesList"></div>
+    </section>
+
+    <section class="section" data-section="timeline">
+      <div class="section-head"><div><h2>시간대별 조치사항</h2><div class="small">시각과 조치사항을 입력합니다. 시간순 정렬을 지원합니다.</div></div><div><label class="btn btn-ghost" for="timelineImageFile">사진 불러오기</label><input id="timelineImageFile" type="file" accept="image/*" hidden> <button class="btn-ghost" id="sortTimelineBtn">시간순 정렬</button> <button class="btn-green" id="addTimelineBtn">행 추가</button></div></div>
+      <div class="hint">시간대별 조치사항을 사진으로 받은 경우 <b>사진 불러오기</b>를 누르면 OCR로 시각/조치사항을 인식해 아래 행에 자동 입력합니다. 인식 후 반드시 내용을 확인하세요.</div>
+      <div class="file-note" id="timelineOcrStatus">사진 OCR 대기</div>
+      <div class="chips" id="quickTimeline"></div>
+      <div id="timelineList"></div>
+    </section>
+
+    <section class="section" data-section="attachments">
+      <div class="section-head"><div><h2>관련자료</h2><div class="small">위치도, 평면도, 현장사진, 감식자료 등 첨부자료를 관리합니다.</div></div><button class="btn-green" id="addAttachmentBtn">자료 추가</button></div>
+      <div class="hint">브라우저 보안상 첨부파일 원본 경로는 저장되지 않습니다. 사진 미리보기는 현재 화면에서 확인 가능하며, JSON 저장에는 파일명·설명 중심으로 보관됩니다.</div>
+      <div id="attachmentsList"></div>
+    </section>
+
+    <section class="section" data-section="preview">
+      <div class="section-head"><div><h2>미리보기·출력</h2><div class="small">우측 미리보기를 확인한 뒤 HWPX 생성 또는 인쇄/PDF를 실행하세요.</div></div><div><button class="btn-green" id="hwpxBtn2">HWPX 생성</button> <button class="btn-primary" id="printBtn2">인쇄/PDF</button></div></div>
+      <div class="hint">HWPX 생성은 로컬 FastAPI 서버(http://127.0.0.1:8766)에서 동작합니다. 단순 파일 더블클릭으로 연 경우에는 HWPX 생성 버튼 대신 서버 주소로 접속하세요.</div>
+      <div id="validationBox"></div>
+    </section>
+  </main>
+  <section class="preview-panel">
+    <div class="preview-head"><b>실시간 보고서 미리보기</b><span class="small" id="previewStamp"></span></div>
+    <div class="preview-body"><article class="paper" id="paper"></article></div>
+  </section>
+</div>
+<script>
+'use strict';
+const STORAGE_KEY='accidentReportTool.v1';
+const sections=[
+  ['basic','기본정보'],['overview','발생개요'],['damage','피해상황'],['mobilization','동원상황'],['agencies','유관기관'],['timeline','시간대별'],['attachments','관련자료'],['preview','미리보기']
+];
+const fieldIds=['accidentType','reportStage','reportNo','fireStation','contact','adminPhone','receiver','reference','sender','reportDateTime','writer','manager','origin','receivedAt','title','occurredAt','cmdTime','dispatchTime','arrivalTime','firstControlTime','endTime','returnTime','localDistance','stationDistance','location','target','approvalDate','structure','area','cause','summary','fireFacilities','casualties','rescued','evacuated','treated','transported','displaced','propertyTotal','realEstateDamage','movableDamage','otherDamage','totalPeople','firePeople','policePeople','districtPeople','gasPeople','healthPeople','totalEquipment','commandCar','pumpCar','tankCar','rescueCar','ambulance','otherEquipment'];
+let state={agencies:[],timeline:[],attachments:[]};
+let autosaveTimer=null;
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s||'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+function nl2br(s){return esc(s).replace(/\n/g,'<br>')}
+function val(id){return $(id)?.value?.trim()||''}
+function setVal(id,v){if($(id)) $(id).value=v||''}
+function defaultState(){return {agencies:[{name:'',people:'',activity:'',note:''}],timeline:[{time:'',action:''}],attachments:[{type:'위치도',name:'',desc:'',include:true,fileName:'',dataUrl:''},{type:'평면도',name:'',desc:'',include:true,fileName:'',dataUrl:''},{type:'현장사진',name:'',desc:'',include:true,fileName:'',dataUrl:''}]}}
+function collect(){const data={};fieldIds.forEach(id=>data[id]=val(id));data.agencies=state.agencies;data.timeline=state.timeline;data.attachments=state.attachments.map(a=>({...a,dataUrl:a.dataUrl||''}));return data}
+function apply(data){fieldIds.forEach(id=>setVal(id,data?.[id]||''));state.agencies=data?.agencies?.length?data.agencies:defaultState().agencies;state.timeline=data?.timeline?.length?data.timeline:defaultState().timeline;state.attachments=data?.attachments?.length?data.attachments:defaultState().attachments;renderDynamic();updateAll(false)}
+function buildTabs(){const box=$('tabs');box.innerHTML=sections.map(([id,name])=>`<button class="tab ${id==='basic'?'active':''}" data-tab="${id}">${name}<span class="badge" id="badge-${id}"></span></button>`).join('');box.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>showSection(btn.dataset.tab)))}
+function showSection(id){document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===id));document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.dataset.section===id))}
+function scheduleSave(){clearTimeout(autosaveTimer);$('saveState').textContent='변경사항 있음';$('saveState').className='warn';autosaveTimer=setTimeout(()=>saveLocal(),450);updateAll(false)}
+function saveLocal(){localStorage.setItem(STORAGE_KEY,JSON.stringify(collect()));$('saveState').textContent='자동저장 완료';$('saveState').className='ok'}
+function loadLocal(){const raw=localStorage.getItem(STORAGE_KEY);if(raw){try{return JSON.parse(raw)}catch(e){return null}}return null}
+function rowInput(value,placeholder,oninput){const input=document.createElement('input');input.value=value||'';input.placeholder=placeholder||'';input.addEventListener('input',oninput);return input}
+function renderAgencies(){const box=$('agenciesList');box.innerHTML='';state.agencies.forEach((r,i)=>{const div=document.createElement('div');div.className='rowbox';div.innerHTML=`<div class="rowbox-head"><b>기관 ${i+1}</b><button class="btn-danger" type="button">삭제</button></div><div class="grid"><div class="field third"><label>기관명</label></div><div class="field two"><label>인원</label></div><div class="field"><label>활동내용</label></div><div class="field"><label>비고</label></div></div>`;const grid=div.querySelector('.grid');grid.children[0].appendChild(rowInput(r.name,'강서경찰서 발산지구대',e=>{r.name=e.target.value;scheduleSave()}));grid.children[1].appendChild(rowInput(r.people,'10명',e=>{r.people=e.target.value;scheduleSave()}));grid.children[2].appendChild(rowInput(r.activity,'현장통제',e=>{r.activity=e.target.value;scheduleSave()}));grid.children[3].appendChild(rowInput(r.note,'',e=>{r.note=e.target.value;scheduleSave()}));div.querySelector('button').onclick=()=>{state.agencies.splice(i,1);renderAgencies();scheduleSave()};box.appendChild(div)})}
+function renderTimeline(){const box=$('timelineList');box.innerHTML='';state.timeline.forEach((r,i)=>{const div=document.createElement('div');div.className='rowbox';div.innerHTML=`<div class="rowbox-head"><b>조치 ${i+1}</b><button class="btn-danger" type="button">삭제</button></div><div class="grid"><div class="field two"><label>시각</label></div><div class="field"><label>조치사항</label></div></div>`;const grid=div.querySelector('.grid');grid.children[0].appendChild(rowInput(r.time,'00:53',e=>{r.time=e.target.value;scheduleSave()}));grid.children[1].appendChild(rowInput(r.action,'화재출동 지령 하달 즉시 차량 및 인원 출동',e=>{r.action=e.target.value;scheduleSave()}));div.querySelector('button').onclick=()=>{state.timeline.splice(i,1);renderTimeline();scheduleSave()};box.appendChild(div)})}
+function renderAttachments(){const box=$('attachmentsList');box.innerHTML='';state.attachments.forEach((r,i)=>{const div=document.createElement('div');div.className='rowbox';div.innerHTML=`<div class="rowbox-head"><b>자료 ${i+1}</b><button class="btn-danger" type="button">삭제</button></div><div class="grid"><div class="field third"><label>자료종류</label><select><option>위치도</option><option>평면도</option><option>현장사진</option><option>CCTV/영상자료</option><option>신고녹취/출동지령</option><option>감식자료</option><option>언론자료</option><option>기타</option></select></div><div class="field third"><label>자료명</label></div><div class="field third"><label>보고서 포함</label><select><option value="true">포함</option><option value="false">제외</option></select></div><div class="field full"><label>설명</label><textarea></textarea></div><div class="field full"><label>파일 첨부</label><input type="file" accept="image/*,.pdf,.hwp,.hwpx,.doc,.docx,.xlsx,.txt"><div class="file-note"></div><img class="photo-thumb" style="display:none"></div></div>`;const grid=div.querySelector('.grid');const typeSel=grid.children[0].querySelector('select');typeSel.value=r.type||'기타';typeSel.onchange=e=>{r.type=e.target.value;scheduleSave()};grid.children[1].appendChild(rowInput(r.name,'자료명',e=>{r.name=e.target.value;scheduleSave()}));const inc=grid.children[2].querySelector('select');inc.value=String(r.include!==false);inc.onchange=e=>{r.include=e.target.value==='true';scheduleSave()};const ta=grid.children[3].querySelector('textarea');ta.value=r.desc||'';ta.oninput=e=>{r.desc=e.target.value;scheduleSave()};const file=grid.children[4].querySelector('input');const note=grid.children[4].querySelector('.file-note');const img=grid.children[4].querySelector('img');note.textContent=r.fileName?`선택됨: ${r.fileName}`:'선택된 파일 없음';if(r.dataUrl){img.src=r.dataUrl;img.style.display='block'}file.onchange=e=>{const f=e.target.files[0];if(!f)return;r.fileName=f.name;note.textContent=`선택됨: ${f.name}`;if(f.type.startsWith('image/')){const reader=new FileReader();reader.onload=ev=>{r.dataUrl=ev.target.result;img.src=r.dataUrl;img.style.display='block';scheduleSave()};reader.readAsDataURL(f)}else{r.dataUrl='';img.style.display='none';scheduleSave()}};div.querySelector('button').onclick=()=>{state.attachments.splice(i,1);renderAttachments();scheduleSave()};box.appendChild(div)})}
+function renderDynamic(){renderAgencies();renderTimeline();renderAttachments()}
+function getRequiredStatus(){const req=[...document.querySelectorAll('[data-required]')];const filled=req.filter(el=>el.value.trim());return {total:req.length,filled:filled.length,missing:req.filter(el=>!el.value.trim()).map(el=>el.closest('.field')?.querySelector('label')?.textContent?.replace('*','').trim()||el.id)}}
+function updateProgress(){const r=getRequiredStatus();const pct=r.total?Math.round(r.filled/r.total*100):0;$('progressBar').style.width=pct+'%';$('progressText').textContent=pct+'%';$('requiredText').textContent=`${r.filled}/${r.total}`;$('badge-basic').textContent=val('title')?'✓':'';$('badge-overview').textContent=val('summary')?'✓':'';$('badge-damage').textContent=val('casualties')?'✓':'';$('badge-mobilization').textContent=val('totalPeople')||val('totalEquipment')?'✓':'';$('badge-agencies').textContent=state.agencies.filter(a=>a.name||a.activity).length||'';$('badge-timeline').textContent=state.timeline.filter(t=>t.time||t.action).length||'';$('badge-attachments').textContent=state.attachments.filter(a=>a.name||a.fileName).length||'';return r}
+function makeTitle(){const no=val('reportNo');const title=val('title')||'사고상황보고서';return `${no?esc(no)+'. ':''}${esc(title)}`}
+function line(label,value){return value?`<p><b>${label}</b> : ${nl2br(value)}</p>`:''}
+function renderPreview(){const agencies=state.agencies.filter(a=>a.name||a.people||a.activity||a.note);const timeline=state.timeline.filter(t=>t.time||t.action);const attachments=state.attachments.filter(a=>a.include!==false&&(a.name||a.desc||a.fileName||a.dataUrl));const timeLineParts=[val('cmdTime')&&`지령 ${val('cmdTime')}`,val('dispatchTime')&&`출동 ${val('dispatchTime')}`,val('arrivalTime')&&`도착 ${val('arrivalTime')}`,val('firstControlTime')&&`초진/처치 ${val('firstControlTime')}`,val('endTime')&&`완진/종료 ${val('endTime')}`,val('returnTime')&&`귀소 ${val('returnTime')}`].filter(Boolean).join(', ');
+  $('paper').innerHTML=`
+    <div class="print-only">${new Date().toLocaleString('ko-KR')} 출력</div>
+    <p>■ 소방기본법 시행규칙 [별지 제1호서식]</p>
+    <h3>(${esc(val('accidentType')||'화재')}, 구조, 구급, 기타) 사고상황보고서</h3>
+    <div class="meta">
+      <p>${esc(val('fireStation')||'○○소방서')} 상황실 ${val('contact')?'☏ '+esc(val('contact')):''} ${val('adminPhone')?', 행정전화 '+esc(val('adminPhone')):''}</p>
+      ${line('수신',val('receiver'))}${line('참조',val('reference'))}${line('발신',val('sender'))}
+      ${line('보 고 일 시',val('reportDateTime'))}${line('작 성 자',val('writer'))}${line('보고책임자',val('manager'))}
+      ${line('발신지',val('origin'))}${line('관할소방서',val('fireStation'))}${line('접수시간',val('receivedAt'))}
+    </div>
+    <div class="title">${makeTitle()}</div>
+    <h4>1. 발생개요</h4>
+    ${line('가. 일 시',val('occurredAt'))}
+    ${timeLineParts?`<p>- ${esc(timeLineParts)}</p>`:''}
+    ${(val('localDistance')||val('stationDistance'))?`<p>- ${esc([val('localDistance'),val('stationDistance')].filter(Boolean).join(', '))}</p>`:''}
+    ${line('나. 장 소',val('location'))}
+    ${line('다. 대 상',val('target')+(val('approvalDate')?' ※사용승인: '+val('approvalDate'):''))}
+    ${line('라. 구 조', [val('structure'),val('area')].filter(Boolean).join(' '))}
+    ${line('마. 원 인',val('cause'))}
+    ${line('바. 개 요',val('summary'))}
+    ${line('사. 소방시설 및 소방용수',val('fireFacilities'))}
+    <h4>2. 피해상황</h4>
+    ${line('가. 인명피해',val('casualties'))}
+    ${[val('rescued')&&`구조 ${val('rescued')}`,val('evacuated')&&`자력대피 ${val('evacuated')}`,val('treated')&&`현장처치 ${val('treated')}`,val('transported')].filter(Boolean).length?`<p>- ${esc([val('rescued')&&`구조 ${val('rescued')}`,val('evacuated')&&`자력대피 ${val('evacuated')}`,val('treated')&&`현장처치 ${val('treated')}`,val('transported')].filter(Boolean).join(' / '))}</p>`:''}
+    ${val('displaced')?`<p>- 이재민 ${esc(val('displaced'))}</p>`:''}
+    ${line('나. 재산피해', [val('propertyTotal'),val('realEstateDamage')&&`부동산 ${val('realEstateDamage')}`,val('movableDamage')&&`동산 ${val('movableDamage')}`].filter(Boolean).join(' / '))}
+    ${val('otherDamage')?`<p>- ${nl2br(val('otherDamage'))}</p>`:''}
+    <h4>3. 동원상황</h4>
+    ${line('가. 인 원', [val('totalPeople'),val('firePeople')&&`소방 ${val('firePeople')}`,val('policePeople')&&`경찰 ${val('policePeople')}`,val('districtPeople')&&`구청 ${val('districtPeople')}`,val('gasPeople')&&`도시가스 ${val('gasPeople')}`,val('healthPeople')&&`보건소 ${val('healthPeople')}`].filter(Boolean).join(', '))}
+    ${line('나. 장 비', [val('totalEquipment'),val('commandCar')&&`지휘 ${val('commandCar')}`,val('pumpCar')&&`펌프 ${val('pumpCar')}`,val('tankCar')&&`탱크 ${val('tankCar')}`,val('rescueCar')&&`구조 ${val('rescueCar')}`,val('ambulance')&&`구급 ${val('ambulance')}`,val('otherEquipment')].filter(Boolean).join(', '))}
+    <h4>4. 유관기관 현장활동 상황</h4>
+    ${agencies.length?`<table><thead><tr><th>기관</th><th>인원</th><th>활동내용</th><th>비고</th></tr></thead><tbody>${agencies.map(a=>`<tr><td>${esc(a.name)}</td><td>${esc(a.people)}</td><td>${esc(a.activity)}</td><td>${esc(a.note)}</td></tr>`).join('')}</tbody></table>`:'<p>입력된 유관기관 활동 없음</p>'}
+    <h4>5. 시간대별 조치사항</h4>
+    ${timeline.length?`<table><thead><tr><th style="width:90px">시각</th><th>조치사항</th></tr></thead><tbody>${timeline.map(t=>`<tr><td>${esc(t.time)}</td><td>${esc(t.action)}</td></tr>`).join('')}</tbody></table>`:'<p>입력된 조치사항 없음</p>'}
+    <h4>붙임. 관련자료</h4>
+    ${attachments.length?`<div class="attach-grid">${attachments.map((a,i)=>`<div class="attach-card">${a.dataUrl?`<img src="${a.dataUrl}" alt="첨부${i+1}">`:''}<b>붙임 ${i+1}. ${esc(a.type)} ${esc(a.name)}</b><small>${esc(a.fileName||'')}</small><p>${nl2br(a.desc)}</p></div>`).join('')}</div>`:'<p>입력된 관련자료 없음</p>'}
+  `;$('previewStamp').textContent=new Date().toLocaleTimeString('ko-KR')}
+function renderValidation(r){const box=$('validationBox');if(!box)return;box.innerHTML=r.missing.length?`<div class="rowbox"><b class="missing">필수 누락 ${r.missing.length}개</b><p>${r.missing.map(esc).join(', ')}</p></div>`:`<div class="rowbox"><b class="ok">필수항목 입력 완료</b><p>미리보기 검토 후 인쇄/PDF로 출력하세요.</p></div>`}
+function updateAll(save=true){const r=updateProgress();renderPreview();renderValidation(r);if(save) scheduleSave()}
+function exportJson(){const blob=new Blob([JSON.stringify(collect(),null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`사고상황보고서_${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(a.href)}
+function importJson(file){const reader=new FileReader();reader.onload=e=>{try{apply(JSON.parse(e.target.result));saveLocal();alert('불러왔습니다.')}catch(err){alert('JSON 파일을 읽을 수 없습니다.')}};reader.readAsText(file,'utf-8')}
+async function generateHwpx(){
+  const r=getRequiredStatus();
+  if(r.missing.length && !confirm(`필수항목 ${r.missing.length}개가 비어 있습니다. 그래도 HWPX를 생성할까요?\n\n누락: ${r.missing.join(', ')}`)) return;
+  const btns=[$('hwpxBtn'),$('hwpxBtn2')].filter(Boolean);
+  btns.forEach(b=>{b.disabled=true;b.textContent='생성 중...'});
+  try{
+    const res=await fetch('/generate-hwpx',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(collect())});
+    if(!res.ok){let msg='HWPX 생성 실패';try{const j=await res.json();msg=j.detail||msg}catch(e){}throw new Error(msg)}
+    const blob=await res.blob();
+    const cd=res.headers.get('content-disposition')||'';
+    let filename='사고상황보고서.hwpx';
+    const m=cd.match(/filename\*?=(?:UTF-8''|\")?([^";]+)/i);
+    if(m) filename=decodeURIComponent(m[1].replace(/"/g,''));
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(a.href);
+    $('saveState').textContent='HWPX 생성 완료';$('saveState').className='ok';
+  }catch(err){alert(err.message||String(err));}
+  finally{btns.forEach(b=>{b.disabled=false;b.textContent='HWPX 생성'})}
+}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
+function pad2(n){return String(n).padStart(2,'0')}
+function addMin(base,mins){const [h,m]=base.split(':').map(Number);const t=h*60+m+mins;return `${pad2(Math.floor(t/60)%24)}:${pad2(t%60)}`}
+function makeRandomSample(){
+  const types=['화재','구조','구급','기타'];
+  const type=pick(types);
+  const reportNo=String(Math.floor(Math.random()*90)+10);
+  const stations=['중앙소방서','한강소방서','북부소방서','남부소방서','동부소방서','서부소방서'];
+  const districts=['중앙구','한빛구','새봄구','청운구','마루구','해솔구'];
+  const dongs=['가람동','푸른동','해든동','온빛동','누리동','솔샘동'];
+  const roads=['안전로','새빛로','한누리길','소방로','평화길','미래로'];
+  const targets={
+    '화재':['해솔타워 7층 사무실','가람프라자 2층 음식점','누리빌라 301호','한빛아파트 105동 1202호'],
+    '구조':['청운산 등산로 제2쉼터','가람천 산책로 인근','미래로 지하차도','해솔공원 주차장'],
+    '구급':['새봄체육센터 로비','한누리역 2번 출구','중앙시장 고객쉼터','온빛초등학교 운동장'],
+    '기타':['마루물류센터 A동','푸른지하차도','해든문화센터 기계실','가람공영주차장']
+  };
+  const station=pick(stations);
+  const district=pick(districts);
+  const dong=pick(dongs);
+  const road=pick(roads);
+  const target=pick(targets[type]);
+  const day=Math.floor(Math.random()*20)+1;
+  const start=`${pad2(Math.floor(Math.random()*4))}:${pad2(Math.floor(Math.random()*50)+5)}`;
+  const cmd=start, dispatch=addMin(start,1), arrival=addMin(start,4), first=addMin(start,18), end=addMin(start,45), ret=addMin(start,72);
+  const title=`${district} ${dong} ${target} ${type}(${pick(['최종','중간','최초'])})`;
+  const causeByType={
+    '화재':'조사중 ※ 관계기관 합동감식 예정',
+    '구조':'안전부주의 추정 / 정확한 사고경위 조사중',
+    '구급':'질병 또는 사고 원인 조사중',
+    '기타':'현장 확인 및 관계기관 조사중'
+  };
+  const summaryByType={
+    '화재':`신고자가 ${target}에서 연기와 타는 냄새를 확인하고 119에 신고한 건으로, 소방대 도착 즉시 인명검색 및 화재진압을 실시하여 인명피해 없이 상황을 종료함`,
+    '구조':`요구조자가 ${target} 인근에서 이동이 어려운 상태로 확인되어 구조대가 안전조치 후 구조 완료한 상황임`,
+    '구급':`환자가 ${target}에서 응급증상을 호소하여 현장평가 및 응급처치 후 보호자 또는 의료기관에 인계한 상황임`,
+    '기타':`현장 위험요인 신고에 따라 출동하여 통제선 설치, 관계기관 통보 및 안전조치를 실시한 상황임`
+  };
+  const timelineBase=[
+    [cmd,`${type} 출동 지령 하달 즉시 차량 및 인원 출동`],
+    [dispatch,'선착대 출동 및 현장 정보 확인'],
+    [arrival,'선착대 현장도착, 현장대응 및 주변 안전조치 실시'],
+    [addMin(start,8),'현장지휘관 현장상황 확인 및 활동대원 임무 부여'],
+    [addMin(start,12),'인명검색 및 위험요인 확인'],
+    [first,type==='화재'?'초진 및 연소확대 저지':'응급조치 및 안전 확보'],
+    [addMin(start,30),'관계기관 현장 도착 및 현장통제 협조'],
+    [end,type==='화재'?'완진 및 잔불정리 실시':'현장활동 종료 및 관계기관 인계'],
+    [addMin(start,58),'현장 확인 및 추가 위험요인 없음 확인'],
+    [ret,'출동대 귀소']
+  ];
+  return {
+    accidentType:type, reportStage:'최종', reportNo, fireStation:station,
+    contact:'0000-0000, 0000-0000(FAX)', adminPhone:'00-000, 000', receiver:'상황관리부서', reference:'상황실장', sender:station,
+    reportDateTime:`2026. 5. ${day}.(월) ${addMin(start,80)}`, writer:'소방장 홍길동(보고담당)', manager:'소방령 김책임(현장지휘관)', origin:`${station} 종합상황실`, receivedAt:`2026. 5. ${day}. ${start}:00`, title,
+    occurredAt:`2026. 5. ${day}.(월) ${start} ~ ${ret}`, cmdTime:cmd, dispatchTime:dispatch, arrivalTime:arrival, firstControlTime:first, endTime:end, returnTime:ret,
+    localDistance:'관할대 1.2km', stationDistance:`${station} 3.4km`, location:`${district} ${road} ${Math.floor(Math.random()*80)+10} (${dong})`, target,
+    approvalDate:`20${Math.floor(Math.random()*18)+5}. ${pad2(Math.floor(Math.random()*12)+1)}. ${pad2(Math.floor(Math.random()*27)+1)}.`, structure:'철근콘크리트조 지상 10층 / 지하 1층', area:'연면적 5,000㎡ 중 일부', cause:causeByType[type], summary:summaryByType[type], fireFacilities:'자동화재탐지설비, 옥내소화전 / 인근 소화전 확인',
+    casualties:pick(['없음','경상 1명','단순 연기흡입 1명']), rescued:pick(['없음','1명','2명','4명']), evacuated:pick(['5명','12명','20명','30명']), treated:pick(['없음','1명','3명','5명']), transported:pick(['없음','1명 병원이송','2명 병원이송']), displaced:pick(['없음','1세대 2명','2세대 5명']),
+    propertyTotal:pick(['조사중','1,200천원','5,600천원','12,000천원']), realEstateDamage:pick(['조사중','일부 그을음','내부 일부 소실']), movableDamage:pick(['조사중','집기류 일부 소실','비품 일부 오염']), otherDamage:'개인정보가 포함되지 않은 무작위 예시자료입니다.',
+    totalPeople:pick(['42명','58명','76명']), firePeople:pick(['35','48','62']), policePeople:pick(['4','6','8']), districtPeople:pick(['1','2','3']), gasPeople:pick(['0','1']), healthPeople:pick(['0','1']), totalEquipment:pick(['12대','18대','24대']), commandCar:'1', pumpCar:pick(['2','3','4']), tankCar:pick(['1','2','3']), rescueCar:pick(['1','2']), ambulance:pick(['1','2','3']), otherEquipment:'기타 장비 포함',
+    agencies:[{name:'관할경찰서',people:'4명',activity:'현장통제 및 교통관리',note:'가명 예시'},{name:'관할구청',people:'2명',activity:'주민지원 및 시설관리 협조',note:'가명 예시'},{name:'전기·가스 안전기관',people:'1명',activity:'안전차단 및 위험요인 확인',note:'가명 예시'}],
+    timeline:timelineBase.map(([time,action])=>({time,action})),
+    attachments:[{type:'위치도',name:'사고지점 위치도 예시',desc:'실제 위치가 아닌 무작위 예시 설명입니다.',include:true,fileName:'',dataUrl:''},{type:'현장사진',name:'현장 전경 예시',desc:'개인정보 없는 예시 사진 설명입니다.',include:true,fileName:'',dataUrl:''},{type:'현장사진',name:'조치상황 예시',desc:'출동대 활동상황 기록 예시입니다.',include:true,fileName:'',dataUrl:''}]
+  };
+}
+function loadSample(){apply(makeRandomSample());$('saveState').textContent='개인정보 없는 무작위 예시 생성 완료';$('saveState').className='ok'}
+
+function fileToDataUrl(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=e=>resolve(e.target.result);reader.onerror=reject;reader.readAsDataURL(file)})}
+function normalizeTimelineRows(rows){return (rows||[]).map(r=>({time:String(r.time||'').trim(),action:String(r.action||'').trim()})).filter(r=>r.time||r.action)}
+async function importTimelineImage(file){
+  if(!file)return;
+  const status=$('timelineOcrStatus');
+  status.textContent=`OCR 인식 중: ${file.name}`;
+  status.className='file-note warn';
+  try{
+    const imageData=await fileToDataUrl(file);
+    const res=await fetch('/ocr-timeline',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({imageData,fileName:file.name})});
+    let payload={};
+    try{payload=await res.json()}catch(e){}
+    if(!res.ok) throw new Error(payload.detail||'사진 OCR 인식 실패');
+    const rows=normalizeTimelineRows(payload.timeline);
+    if(!rows.length) throw new Error('사진에서 시간대별 조치사항을 찾지 못했습니다. 더 선명한 사진으로 다시 시도하세요.');
+    const existing=state.timeline.filter(t=>t.time||t.action).length;
+    const replace=!existing || confirm(`사진에서 ${rows.length}건을 인식했습니다.\n\n확인: 기존 시간대별 조치사항을 교체\n취소: 기존 내용 뒤에 추가`);
+    state.timeline=replace?rows:state.timeline.concat(rows);
+    renderTimeline();
+    scheduleSave();
+    status.textContent=`OCR 완료: ${rows.length}건 입력됨${payload.reviewRequired?' · 검토 필요':''}`;
+    status.className='file-note ok';
+  }catch(err){
+    status.textContent='OCR 실패: '+(err.message||String(err));
+    status.className='file-note missing';
+    alert(status.textContent);
+  }finally{
+    const input=$('timelineImageFile');
+    if(input) input.value='';
+  }
+}
+
+function initQuickTimeline(){const presets=['화재출동 지령 하달 즉시 차량 및 인원 출동','신고 접수','선착대 현장도착 활동개시','임시의료소 설치','1차 통제선 설치','상황판단회의 실시','초진','완진','현장감식 종료','귀소'];const box=$('quickTimeline');box.innerHTML=presets.map(p=>`<button type="button" class="quick">${esc(p)}</button>`).join('');box.querySelectorAll('button').forEach(b=>b.onclick=()=>{state.timeline.push({time:'',action:b.textContent});renderTimeline();scheduleSave()})}
+function wire(){document.querySelectorAll('input,select,textarea').forEach(el=>{if(!el.closest('#agenciesList')&&!el.closest('#timelineList')&&!el.closest('#attachmentsList'))el.addEventListener('input',()=>updateAll())});$('addAgencyBtn').onclick=()=>{state.agencies.push({name:'',people:'',activity:'',note:''});renderAgencies();scheduleSave()};$('addTimelineBtn').onclick=()=>{state.timeline.push({time:'',action:''});renderTimeline();scheduleSave()};$('timelineImageFile').onchange=e=>e.target.files[0]&&importTimelineImage(e.target.files[0]);$('sortTimelineBtn').onclick=()=>{state.timeline.sort((a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99'));renderTimeline();scheduleSave()};$('addAttachmentBtn').onclick=()=>{state.attachments.push({type:'현장사진',name:'',desc:'',include:true,fileName:'',dataUrl:''});renderAttachments();scheduleSave()};$('saveBtn').onclick=saveLocal;$('exportBtn').onclick=exportJson;$('importFile').onchange=e=>e.target.files[0]&&importJson(e.target.files[0]);$('hwpxBtn').onclick=generateHwpx;$('hwpxBtn2').onclick=generateHwpx;$('printBtn').onclick=()=>window.print();$('printBtn2').onclick=()=>window.print();$('resetBtn').onclick=()=>{if(confirm('입력값과 자동저장을 모두 초기화할까요?')){localStorage.removeItem(STORAGE_KEY);apply(defaultState())}};$('sampleBtn').onclick=()=>{if(confirm('현재 입력값을 예시 데이터로 바꿀까요?'))loadSample()}}
+buildTabs();initQuickTimeline();wire();apply(loadLocal()||defaultState());
+window.__ACCIDENT_REPORT_TOOL_VERSION__='__APP_VERSION__';
+</script>
+</body>
+</html>

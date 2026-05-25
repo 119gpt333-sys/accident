@@ -1,0 +1,27 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Generated documents and local runtime state
+output/
+data/
+
+# Deployment/local service metadata
+.vercel/
+
+# Backups created during local editing
+backup/
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
