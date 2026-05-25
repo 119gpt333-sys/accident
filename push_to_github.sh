@@ -10,6 +10,7 @@ cd "$(dirname "$0")"
 printf "GitHub username 또는 owner [119gpt333-sys]: "
 read -r OWNER
 OWNER=${OWNER:-119gpt333-sys}
+export OWNER REPO_NAME DESCRIPTION PRIVATE
 
 printf "GitHub PAT 입력(화면에 표시되지 않음): "
 IFS= read -r -s GITHUB_TOKEN
@@ -19,6 +20,7 @@ if [ -z "$GITHUB_TOKEN" ]; then
   echo "ERROR: GitHub PAT가 비어 있습니다." >&2
   exit 1
 fi
+export GITHUB_TOKEN
 
 python3 - <<'PY'
 import json, os, urllib.request, urllib.error, sys
